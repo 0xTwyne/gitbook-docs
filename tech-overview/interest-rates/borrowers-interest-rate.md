@@ -10,9 +10,9 @@ r_C = (CLP · IR(u)) / C
 
 Where:
 
-* `CLP` = credit that the borrower’s vault reserves
+* `C`     = borrower’s own collateral
+* `CLP`   = credit that the borrower’s vault reserves
 * `IR(u)` = [CLP supply rate](lenders-clp-supply-rate.md) at the current utilization
-* `C` = borrower’s own collateral
 
 Borrowers also continue to earn any passive yield from the base protocol on their collateral, minus this siphoning rate (where applicable).
 
