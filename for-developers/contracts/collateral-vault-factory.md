@@ -1,6 +1,6 @@
 # Collateral Vault Factory
 
-The primary purpose of the collateral vault factory contract is to create Twyne collateral vaults. The factory also holds the pause state for all collateral vaults. Collateral vault functions with the `whenNotPaused(...)` modifier read it. The pause state has three levels: see [Governance & Emergency Controls](../governance-and-emergency-controls.md).
+The primary purpose of the collateral vault factory contract is to create Twyne collateral vaults. The factory also holds the pause state for all collateral vaults. Collateral vault functions with the `whenNotPaused(...)` modifier read it.
 
 ### Function Calls <a href="#function-calls" id="function-calls"></a>
 

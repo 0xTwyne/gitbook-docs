@@ -77,7 +77,7 @@ The effective liquidation LTV can change when you do nothing. These events chang
 
 * **The intermediate vault runs out of free credit.** The vault adjusts its reserved credit on each operation. If the full amount is not available, the dynamic term applies.
 * **The external market changes its liquidation LTV.** A lower external value lowers the dynamic term and the floor. A higher external value raises them.
-* **Twyne governance changes the maximum or the safety buffer.** A decrease can use a linear ramp, so that the value moves down gradually. See [Governance & Emergency Controls](../for-developers/governance-and-emergency-controls.md).
+* **Twyne governance changes the maximum or the safety buffer.** A decrease can use a linear ramp, so that the value moves down gradually.
 
 ## What This Means For Borrowers
 

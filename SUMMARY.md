@@ -44,7 +44,6 @@
   * [Collateral Vault Factory](for-developers/contracts/collateral-vault-factory.md)
   * [IRM](for-developers/contracts/irm.md)
   * [Vault Manager](for-developers/contracts/vault-manager.md)
-* [Governance & Emergency Controls](for-developers/governance-and-emergency-controls.md)
 
 ## Resources
 

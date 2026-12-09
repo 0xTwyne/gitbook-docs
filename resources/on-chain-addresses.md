@@ -16,8 +16,6 @@ Twyne is currently deployed only to Ethereum mainnet. The key contract addresses
 | Timelock (owner, 48-hour delay)       | [0x9ebA7c5827b2A7cfA8A4Dc69b23f22E46f622f91](https://etherscan.io/address/0x9ebA7c5827b2A7cfA8A4Dc69b23f22E46f622f91) |
 | Twyne Safe (admin)                    | [0x8C54cb62900Ec252E7992C85a5b7078A8AF4Fd7F](https://etherscan.io/address/0x8C54cb62900Ec252E7992C85a5b7078A8AF4Fd7F) |
 
-See [Governance & Emergency Controls](../for-developers/governance-and-emergency-controls.md) for the powers of each role.
-
 ### Euler integration
 
 | Contract Name                     | Address                                                                                                               |

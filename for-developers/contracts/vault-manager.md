@@ -2,7 +2,7 @@
 
 The Twyne Vault Manager manages global Twyne parameters, including: allowed intermediate vaults, allowed liquidation LTVs, safety buffer (aka external liquidation buffer), borrow buffer and other governance configuration parameters.
 
-The contract has two privileged roles. The **owner** upgrades the contract and replaces the admin. The **admin** sets the operational parameters. On Ethereum mainnet, the owner is a timelock with a 48-hour delay and the admin is the Twyne Safe. See [Governance & Emergency Controls](../governance-and-emergency-controls.md).
+The contract has two privileged roles. The **owner** upgrades the contract and replaces the admin. The **admin** sets the operational parameters. On Ethereum mainnet, the owner is a timelock with a 48-hour delay and the admin is the Twyne Safe.
 
 There are no user-facing functions in this contract, all state-modifying functions are access controlled. Some view functions may be useful for protocols or bots integrating with Twyne.
 

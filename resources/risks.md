@@ -64,7 +64,7 @@ If no Twyne liquidator acts in time, the underlying market liquidates your vault
 ### Parameter changes
 
 * The underlying market can change its liquidation LTV, its caps, or its interest rate model.
-* Twyne governance can change the maximum liquidation LTV, the safety buffer and the borrow buffer. See [Governance & Emergency Controls](../for-developers/governance-and-emergency-controls.md).
+* Twyne governance can change the maximum liquidation LTV, the safety buffer and the borrow buffer.
 
 ### Pause
 
