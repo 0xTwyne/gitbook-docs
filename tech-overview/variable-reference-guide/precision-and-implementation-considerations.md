@@ -14,8 +14,8 @@ When working with Twyne’s codebase, keep these implementation details in mind:
 
 #### Fixed-Point Arithmetic <a href="#fixed-point-arithmetic" id="fixed-point-arithmetic"></a>
 
-* Most calculations use 18 decimal places (1e18 = 1.0)
-* This prevents rounding errors in division operations
+* LTVs and buffers use 1e4 precision. A product of two of them, such as $$\beta_{safe} \cdot \tilde{\lambda}_e$$, uses 1e8 precision
+* The interest rate model uses 1e18 precision for utilization and returns a rate with 1e27 precision
 * Always scale appropriately when interfacing with external protocols
 
 #### Rounding Direction <a href="#rounding-direction" id="rounding-direction"></a>
@@ -39,10 +39,20 @@ C_LP = C * (λ̃_t / (β_safe * λ̃_e) - 1)
 **Solidity Implementation**:
 
 ```solidity
-requiredCredit = userCollateral * twyneLiqLTV / (safetyBuffer * externalLiqLTV - twyneLiqLTV)
+// C · λ̃_t in 1e8 precision, without a division
+scaled = max(
+    adjExtLiqLTV * userCollateral,                  // floor: C · β_safe · λ̃_e
+    min(
+        adjExtLiqLTV * totalCollateral,              // dynamic: β_safe · λ̃_e · (C + C_LP)
+        userCollateral * 1e4 * min(twyneLiqLTV, maxTwyneLiqLTV)
+    )
+);
+
+// total collateral (C + C_LP) that the vault must hold
+invariantCollateralAmount = ceilDiv(scaled, adjExtLiqLTV);   // adjExtLiqLTV = β_safe · λ̃_e
 ```
 
-The rearrangement avoids intermediate division that could lose precision.
+The contract computes the target for the **total** collateral $$C + C_{LP}$$, not for $$C_{LP}$$ alone. It multiplies first and divides one time, and it rounds up. The `max`/`min` structure is the [Dynamic Liquidation LTV](../dynamic-liquidation-ltv.md).
 
 #### Excess Credit Calculation <a href="#excess-credit-calculation" id="excess-credit-calculation"></a>
 
@@ -55,10 +65,12 @@ C_excess = C_LP - C_ideal_LP
 **Solidity Implementation**:
 
 ```solidity
-excessCredit = totalAssets > requiredTotal ? totalAssets - requiredTotal : 0
+// canRebalance()
+require(totalAssetsDepositedOrReserved > invariantCollateralAmount, CannotRebalance());
+return min(totalAssetsDepositedOrReserved - invariantCollateralAmount, intermediateVault.debtOf(address(this)));
 ```
 
-The ternary operator prevents underflow while maintaining clarity.
+`canRebalance()` reverts when there is no excess credit. It does not return zero.
 
 ### Using This Guide <a href="#using-this-guide" id="using-this-guide"></a>
 

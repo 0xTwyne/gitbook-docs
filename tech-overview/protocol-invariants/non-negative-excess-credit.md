@@ -8,11 +8,13 @@ At its core, the non-negative excess credit invariant states that:
 
 **A collateral vault must never have negative excess credit.**
 
-In other words, a borrower should never be allowed to reserve more credit from the Intermediate Vault than what they are entitled to based on their current collateral and parameters.
+In other words, a collateral vault must always reserve enough credit from the Intermediate Vault to support its liquidation LTV, given the borrower’s current collateral and the parameters.
+
+If the Intermediate Vault does not have enough free credit, Twyne does not break the invariant. It lowers the [effective liquidation LTV](../dynamic-liquidation-ltv.md) of the vault to the level that the reserved credit supports.
 
 This can be expressed mathematically as:
 
-$$\text{excessCredit} = C+C_{LP} - \frac{C \cdot \tilde{\lambda}_t}{\beta_{safety} \cdot \tilde{\lambda}_e} \geq 0$$
+$$\text{excessCredit} = C+C_{LP} - \frac{C \cdot \tilde{\lambda}_t}{\beta_{safe} \cdot \tilde{\lambda}_e} \geq 0$$
 
 Where:
 

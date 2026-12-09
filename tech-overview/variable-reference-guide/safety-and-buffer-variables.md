@@ -8,10 +8,23 @@ These parameters ensure Twyne triggers liquidations before the external protocol
 | ----------------- | -------------------------------------------------------------------------- | ---------------------------------------- |
 | **Whitepaper**    | $$\beta_{safe}$$                                                           | Safety buffer below external liquidation |
 | **Litepaper**     | $$\beta_{safe}$$                                                           | Safety buffer below external liquidation |
-| **Solidity**      | `externalLiqBuffer`                                                        | Typically 0.95-0.99 (95%-99%)            |
+| **Solidity**      | `externalLiqBuffers(intermediateVault, targetAsset)` | Getter on VaultManager, for each intermediate vault and target asset (1e4 precision) |
 | **Plain English** | How much “breathing room” to maintain below external liquidation threshold |                                          |
 
-## Dynamic Safety Buffer (coming soon) <a href="#dynamic-safety-buffer" id="dynamic-safety-buffer"></a>
+## Borrow Buffer <a href="#borrow-buffer" id="borrow-buffer"></a>
+
+| Context           | Notation                                                        | Description                                                        |
+| ----------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Solidity**      | `borrowBuffer(intermediateVault, targetAsset)`                  | Mapping on VaultManager (1e4 precision). Also the third value of `liqParams(...)` |
+| **Plain English** | The margin between the maximum borrow LTV and the liquidation LTV, for a vault at the maximum liquidation LTV |  |
+
+See [Borrow Buffer](../borrow-buffer.md). Euler collateral vaults do not use it.
+
+## Dynamic Safety Buffer (not implemented) <a href="#dynamic-safety-buffer" id="dynamic-safety-buffer"></a>
+
+{% hint style="info" %}
+Do not confuse this with the [Dynamic Liquidation LTV](../dynamic-liquidation-ltv.md), which is live. The dynamic safety buffer below is a different mechanism from the whitepaper, and the contracts do not implement it.
+{% endhint %}
 
 | Context           | Notation                                                       | Description                                |
 | ----------------- | -------------------------------------------------------------- | ------------------------------------------ |

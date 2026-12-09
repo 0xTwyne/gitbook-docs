@@ -9,15 +9,17 @@ Twyne introduces a fundamentally different mechanism: liquidation by inheritance
 When a position becomes liquidatable, any user with sufficient collateral can “inherit” it entirely. Let’s walk through the process:
 
 1. **Position Identification**: Alice’s position becomes liquidatable with:
-   * Collateral: 100 USDC
-   * Debt: 95 USDC
-   * Twyne LTV: 95% (exceeding her 90% threshold)
-2. **Inheritance Execution**: Bob, who has 50 USDC of his own collateral, inherits Alice’s position
-3. **Post-Inheritance State**: Bob now has:
-   * Collateral: 150 USDC (his 50 + Alice’s 100)
-   * Debt: 95 USDC
-   * Twyne LTV: 63.3% (much healthier)
-4. **Profit Mechanism**: Bob effectively acquired 100 USDC worth of collateral for 95 USDC of debt, netting 5 USDC in value
+   * Collateral: 10 ETH of her own
+   * Debt: worth 8.6 ETH
+   * Twyne LTV: 86% (above her effective liquidation LTV of 85%)
+2. **Inheritance Execution**: Bob calls `liquidate()` and becomes the owner of Alice’s collateral vault. He inherits the collateral, the reserved credit and the debt.
+3. **Restore Health**: In the same transaction, Bob makes the position healthy. He can add his own collateral, repay debt, or do both.
+4. **Borrower Compensation**: Bob returns a part of the collateral to Alice. With the example parameters of the [Dynamic Liquidation Incentive](dynamic-liquidation-incentive.md) page, Alice receives 0.613 ETH.
+5. **Profit Mechanism**: Bob keeps the liquidation incentive. Here it is 7.87% of Alice’s collateral, which is 0.787 ETH, before gas and other costs.
+
+{% hint style="info" %}
+The incentive is dynamic. It is near zero when a position is liquidated early, and it increases with the LTV of the position. At or above the maximum liquidation LTV, the liquidator keeps all of the remaining equity.
+{% endhint %}
 
 ### Economic Incentives for Inheritance <a href="#economic-incentives-for-inheritance" id="economic-incentives-for-inheritance"></a>
 
@@ -37,4 +39,4 @@ The inheritance model creates a set of unique incentives that strengthen the pro
 
 #### **For Credit LPs**:
 
-* Ensures that Credit LPs remain whole and incur no losses
+* A liquidation on Twyne causes no loss for Credit LPs. The reserved credit stays in the collateral vault with its new owner

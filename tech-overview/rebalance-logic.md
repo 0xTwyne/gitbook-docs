@@ -99,25 +99,25 @@ How rebalancing works in practice:
 * Twyne liquidation LTV: 85%
 * External lending protocol LTV: 75%
 * Safety buffer: 95%
-* Required credit initially: 10 ETH _\[(0.85/(0.9&#x35;_&#x30;.75)-1] = 1.92 ETH
-* Total assets in collateral vault: 11.92 ETH
+* Required credit initially: 10 ETH × \[0.85 / (0.95 × 0.75) − 1] = 1.9298 ETH
+* Total assets in collateral vault: 11.9298 ETH
 
 #### After Interest Accrual <a href="#after-interest-accrual" id="after-interest-accrual"></a>
 
 After a period of interest accrual:
 
 * Borrower collateral reduced to 9.5 ETH due to interest payments
-* Reserved credit increased to: 1.92 ETH + 0.5 ETH = 2.42 ETH
-* Total assets in collateral vault: 11.92 ETH
+* Reserved credit increased to: 1.9298 ETH + 0.5 ETH = 2.4298 ETH
+* Total assets in collateral vault: 11.9298 ETH
 
 Now we calculate the excess credit:
 
 1. User collateral = 9.5 ETH
-2. Required total = 9.5 \* 0.85 / (0.95 \* 0.75) = 11.333 ETH
-3. Actual total = 11.92 ETH
-4. Excess credit = 11.920 - 11.333 = 0.586 ETH
+2. Required total = 9.5 \* 0.85 / (0.95 \* 0.75) = 11.3333 ETH
+3. Actual total = 11.9298 ETH
+4. Excess credit = 11.9298 - 11.3333 = 0.5965 ETH
 
-There’s excess credit to release for a total of 0.586 ETH. The borrower is incentivized to release it to reduce their interest payments to the Credit Vault.
+There’s excess credit to release for a total of 0.5965 ETH. The borrower is incentivized to release it to reduce their interest payments to the Credit Vault.
 
 </details>
 

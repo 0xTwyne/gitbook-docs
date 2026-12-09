@@ -19,10 +19,10 @@ They deploy collateral vaults to deposit collateral (e.g. `aWETHWrapper` or `eWE
 
 ### **Possible Borrower actions**
 
-* Deploy a collateral vault via `CollateralVaultFactory.createCollateralVault(...)`. The vault is configured with the vault type (`AAVE_V3` or `EULER_V2`), the intermediate vault (which determines the collateral asset), the target vault, the target asset, and the user-chosen liquidation LTV.
-* Deposit the collateral asset (or its underlying) into the collateral vault, reserve credit from the intermediate vault, and borrow the target asset from the external lending market. A borrower pays two components of interest:
+* Deploy a collateral vault via `CollateralVaultFactory.createEulerCollateralVault(...)` or `CollateralVaultFactory.createAaveV3CollateralVault(...)`. The vault is configured with the intermediate vault (which determines the collateral asset), the target vault, the target asset (Aave V3 only), and the user-chosen liquidation LTV.
+* Deposit the collateral asset into the collateral vault, reserve credit from the intermediate vault, and borrow the target asset from the external lending market. A borrower pays two components of interest:
   1. Interest on the target asset debt to the external lending protocol. This is accrued on the external market directly.
   2. Interest to the intermediate vault on the reserved credit. In practice, ownership of a portion of the borrower's collateral is continuously siphoned off into the intermediate vault at the credit vault's IRM rate.
 * Repay the target asset debt, release credit back to the intermediate vault, withdraw collateral.
-* Adjust the collateral vault's liquidation LTV at any time (subject to bounds set by governance).
-* Use leverage / deleverage / teleport operators to perform 1-click looping and migration of existing external positions (see the [borrower integration guide](../../borrower-integration-guide.md)).
+* Adjust the collateral vault's liquidation LTV at any time (subject to bounds set by governance). The chosen value is an upper limit: see [Dynamic Liquidation LTV](../../tech-overview/dynamic-liquidation-ltv.md).
+* Use leverage / deleverage / teleport operators to perform 1-click looping and migration of existing external positions (see [On-chain Addresses](../../resources/on-chain-addresses.md) for the operator contracts).

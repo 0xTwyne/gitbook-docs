@@ -8,20 +8,27 @@ A borrower must first create a collateral vault. Once the vault exists, a borrow
 
 ### Creating the vault <a href="#creating-the-vault" id="creating-the-vault"></a>
 
-A borrower calls `createCollateralVault(...)` on the `CollateralVaultFactory` to deploy a new collateral vault. The call can happen directly or inside an [EVC batch](https://github.com/euler-xyz/ethereum-vault-connector/blob/master/docs/whitepaper.md#batch) — the latter lets you bundle vault creation with the first deposit and borrow.
+A borrower calls `createEulerCollateralVault(...)` or `createAaveV3CollateralVault(...)` on the `CollateralVaultFactory` to deploy a new collateral vault. The call can happen directly or inside an [EVC batch](https://github.com/euler-xyz/ethereum-vault-connector/blob/master/docs/whitepaper.md#batch) — the latter lets you bundle vault creation with the first deposit and borrow.
 
 ```solidity
-enum VaultType { EULER_V2, AAVE_V3 }
-
-/// @notice Deploy a new collateral vault.
-/// @param _vaultType EULER_V2 or AAVE_V3
+/// @notice Deploy a new Euler V2 collateral vault.
 /// @param _intermediateVault address of the intermediate vault the new collateral vault will reserve credit from
-/// @param _targetVault address of the external lending protocol's target (e.g., the Aave V3 Pool)
+/// @param _targetVault address of the Euler vault to borrow from (e.g., eUSDC)
 /// @param _liqLTV borrower's chosen liquidation LTV in 1e4 precision
-/// @param _targetAsset asset to borrow from the target vault (e.g., USDC). Ignored for EULER_V2 but must be passed.
 /// @return vault address of the newly created collateral vault
-function createCollateralVault(
-    VaultType _vaultType,
+function createEulerCollateralVault(
+    address _intermediateVault,
+    address _targetVault,
+    uint _liqLTV
+) external returns (address vault);
+
+/// @notice Deploy a new Aave V3 collateral vault.
+/// @param _intermediateVault address of the intermediate vault the new collateral vault will reserve credit from
+/// @param _targetVault address of the Aave V3 Pool
+/// @param _liqLTV borrower's chosen liquidation LTV in 1e4 precision
+/// @param _targetAsset asset to borrow from the Aave V3 Pool (e.g., USDC)
+/// @return vault address of the newly created collateral vault
+function createAaveV3CollateralVault(
     address _intermediateVault,
     address _targetVault,
     uint _liqLTV,
@@ -31,14 +38,11 @@ function createCollateralVault(
 
 ### Collateral amount <a href="#collateral-amount" id="collateral-amount"></a>
 
-Only the current `borrower` of the collateral vault can add or remove collateral. For Aave V3 vaults the collateral asset is an ERC20 that wraps Aave `aTokens`; for Euler vaults it is an `eToken`. Vaults also accepts the raw underlying (e.g. WETH) through `depositUnderlying`.
+Only the current `borrower` of the collateral vault can add or remove collateral. For Aave V3 vaults the collateral asset is an ERC20 that wraps Aave `aTokens`; for Euler vaults it is an `eToken`.
 
 ```solidity
 /// @notice Deposits the collateral vault's asset (the wrapped aToken / eToken).
 function deposit(uint assets) external;
-
-/// @notice Deposits the underlying of the collateral asset (e.g., WETH). The vault wraps it before storing.
-function depositUnderlying(uint underlying) external;
 
 /// @notice After an airdrop of the collateral asset, skim the idle balance into the accounted position.
 ///         Mainly used as the last step of a 1-click leverage batch.
@@ -46,7 +50,6 @@ function skim() external;
 ```
 
 * `deposit(...)` pulls the already-wrapped collateral asset (e.g. `aWETHWrapper` or `eWETH`) from the borrower.
-* `depositUnderlying(...)` pulls the bare underlying (e.g. `WETH`) and wraps it inside the vault.
 * `skim()` is what leverage operators rely on: they airdrop wrapper shares to the collateral vault after supplying the flash-loaned amount to the external market, then call `skim()` inside the borrower's EVC batch so the airdropped balance is added to `totalAssetsDepositedOrReserved`.
 
 The borrower can remove collateral, as long as it doesn't make the vault liquidatable, with:
@@ -68,7 +71,7 @@ function redeemUnderlying(
 ```
 
 * `withdraw(...)` does the reverse of `deposit(...)`, returning the collateral vault asset (such as aWETH or eWETH) from the vault.&#x20;
-* `redeemUnderlying(...)` does the reverse of `depositUnderlying(...)` and returns the base asset (such as WETH).
+* `redeemUnderlying(...)` withdraws collateral, redeems it for the underlying of the collateral asset, and sends the underlying to the receiver.
 
 ### Borrowed amount <a href="#borrowed-amount" id="borrowed-amount"></a>
 
@@ -91,6 +94,13 @@ function borrow(uint _targetAmount, address _receiver) external;
 function repay(uint _amount) external;
 ```
 
+On Aave V3 vaults, the debt after a batch cannot be above `maxBorrow()`. This limit is below the liquidation LTV. See [Borrow Buffer](../../tech-overview/borrow-buffer.md).
+
+```solidity
+/// @notice Maximum total debt (in target asset units) allowed at the borrow LTV
+function maxBorrow() external view returns (uint);
+```
+
 ### Twyne Liquidation LTV <a href="#twyne-ltv" id="twyne-ltv"></a>
 
 Borrower can set collateral vault's liquidation LTV using:
@@ -100,4 +110,8 @@ Borrower can set collateral vault's liquidation LTV using:
 function setTwyneLiqLTV(uint _ltv) external;
 ```
 
-The LTV value must stay within the bounds required by the `checkLiqLTV(...)` function of VaultManager.
+The value must be within these bounds, in 1e4 precision: `externalLiqLTV * externalLiqBuffer / 1e4 <= _ltv <= maxTwyneLiqLTV`. You can read `externalLiqBuffer` and `maxTwyneLiqLTV` with `VaultManager.liqParams(intermediateVault, targetAsset)`.
+
+{% hint style="warning" %}
+The value that you set is an upper limit. The vault is liquidatable above its **effective** liquidation LTV, which can be lower. See [Dynamic Liquidation LTV](../../tech-overview/dynamic-liquidation-ltv.md).
+{% endhint %}

@@ -11,8 +11,11 @@
 * [Protocol Invariants](tech-overview/protocol-invariants/README.md)
   * [Position Health Invariant](tech-overview/protocol-invariants/position-health-invariant.md)
   * [Non-Negative Excess Credit](tech-overview/protocol-invariants/non-negative-excess-credit.md)
+* [Dynamic Liquidation LTV](tech-overview/dynamic-liquidation-ltv.md)
+* [Borrow Buffer](tech-overview/borrow-buffer.md)
 * [Liquidation Logic](tech-overview/liquidation-logic/README.md)
   * [Liquidation by Inheritance](tech-overview/liquidation-logic/liquidation-by-inheritance.md)
+  * [Dynamic Liquidation Incentive](tech-overview/liquidation-logic/dynamic-liquidation-incentive.md)
   * [Fallback Liquidations](tech-overview/liquidation-logic/fallback-liquidations.md)
 * [Rebalance Logic](tech-overview/rebalance-logic.md)
 * [Variable Reference Guide](tech-overview/variable-reference-guide/README.md)
@@ -45,6 +48,7 @@
 ## Resources
 
 * [FAQ](resources/faq.md)
+* [Risks](resources/risks.md)
 * [Security](resources/security.md)
 * [On-chain Addresses](resources/on-chain-addresses.md)
 
