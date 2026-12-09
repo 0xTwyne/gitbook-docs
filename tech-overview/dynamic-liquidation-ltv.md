@@ -11,7 +11,7 @@ Your vault is liquidatable when your Twyne LTV is above the **effective** liquid
 ## The Formula
 
 $$
-\tilde{\lambda}_t = \max\left(\beta_{safe} \cdot \tilde{\lambda}_e,\ \min\left(\tilde{\lambda}_t^{dyn},\ \tilde{\lambda}_t^{chosen},\ \tilde{\lambda}_t^{max}\right)\right)
+\tilde{\lambda}_t = \max\left(\beta_{safe} \cdot \tilde{\lambda}_e, \min\left(\tilde{\lambda}_t^{dyn}, \tilde{\lambda}_t^{chosen}, \tilde{\lambda}_t^{max}\right)\right)
 $$
 
 Four values go into the formula:

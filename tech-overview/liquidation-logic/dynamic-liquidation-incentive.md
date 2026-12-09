@@ -8,13 +8,22 @@ The incentive is dynamic. It is small when the vault is liquidated early, and it
 
 Let $$\lambda_t = B / C$$ be the Twyne LTV of the vault at liquidation. The incentive $$i(\lambda_t)$$ is a fraction of the borrower's collateral $$C$$:
 
+**Range 1: at or below the floor**, $$\lambda_t \leq \beta_{safe} \cdot \tilde{\lambda}_e$$
+
 $$
-i(\lambda_t) =
-\begin{cases}
-0 & \text{if } \lambda_t \leq \beta_{safe} \cdot \tilde{\lambda}_e \\
-(1 - \tilde{\lambda}_t^{max}) \cdot \dfrac{\lambda_t - \beta_{safe} \cdot \tilde{\lambda}_e}{\tilde{\lambda}_t^{max} - \beta_{safe} \cdot \tilde{\lambda}_e} & \text{if } \beta_{safe} \cdot \tilde{\lambda}_e < \lambda_t < \tilde{\lambda}_t^{max} \\
-1 - \lambda_t & \text{if } \lambda_t \geq \tilde{\lambda}_t^{max}
-\end{cases}
+i(\lambda_t) = 0
+$$
+
+**Range 2: between the floor and the maximum liquidation LTV**, $$\beta_{safe} \cdot \tilde{\lambda}_e \lt \lambda_t \lt \tilde{\lambda}_t^{max}$$
+
+$$
+i(\lambda_t) = (1 - \tilde{\lambda}_t^{max}) \cdot \frac{\lambda_t - \beta_{safe} \cdot \tilde{\lambda}_e}{\tilde{\lambda}_t^{max} - \beta_{safe} \cdot \tilde{\lambda}_e}
+$$
+
+**Range 3: at or above the maximum liquidation LTV**, $$\lambda_t \geq \tilde{\lambda}_t^{max}$$
+
+$$
+i(\lambda_t) = 1 - \lambda_t
 $$
 
 The liquidated borrower receives:
@@ -23,11 +32,11 @@ $$
 C \cdot \left(1 - \lambda_t - i(\lambda_t)\right)
 $$
 
-The three ranges are:
+In words:
 
-1. **At or below the floor** $$\beta_{safe} \cdot \tilde{\lambda}_e$$. The incentive is zero. The borrower keeps the full equity $$C - B$$.
-2. **Between the floor and the maximum liquidation LTV.** The incentive increases linearly from zero to $$1 - \tilde{\lambda}_t^{max}$$.
-3. **At or above the maximum liquidation LTV.** The incentive is all of the remaining equity. The borrower receives nothing.
+1. **Range 1.** The incentive is zero. The borrower keeps the full equity $$C - B$$.
+2. **Range 2.** The incentive increases linearly from zero to $$1 - \tilde{\lambda}_t^{max}$$.
+3. **Range 3.** The incentive is all of the remaining equity. The borrower receives nothing.
 
 The incentive depends on the safety buffer, the external liquidation LTV and the maximum Twyne liquidation LTV. It does not depend on the liquidation LTV that the borrower chose. But a borrower with a lower liquidation LTV is liquidated at a lower LTV, and thus gets more collateral back.
 

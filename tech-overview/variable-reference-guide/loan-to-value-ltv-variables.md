@@ -43,7 +43,7 @@ These parameters control when positions can be liquidated and how much can be bo
 | **Solidity**      | `_collateralScaledByLiqLTV1e8(...)`                                 | Internal function of `CollateralVaultBase`. Returns $$C \cdot \tilde{\lambda}_t$$ in 1e8 precision |
 | **Plain English** | The Twyne LTV at which the position becomes liquidatable internally |                                                               |
 
-**Formula**: $$\tilde{\lambda}_t = \max(\beta_{safe} \cdot \tilde{\lambda}_e,\ \min(\tilde{\lambda}^{dyn}_t,\ \tilde{\lambda}^{chosen}_t,\ \tilde{\lambda}^{max}_t))$$ with $$\tilde{\lambda}^{dyn}_t = \beta_{safe} \cdot \tilde{\lambda}_e \cdot (C + C_{LP}) / C$$. See [Dynamic Liquidation LTV](../dynamic-liquidation-ltv.md).
+**Formula**: $$\tilde{\lambda}_t = \max(\beta_{safe} \cdot \tilde{\lambda}_e, \min(\tilde{\lambda}^{dyn}_t, \tilde{\lambda}^{chosen}_t, \tilde{\lambda}^{max}_t))$$ with $$\tilde{\lambda}^{dyn}_t = \beta_{safe} \cdot \tilde{\lambda}_e \cdot (C + C_{LP}) / C$$. See [Dynamic Liquidation LTV](../dynamic-liquidation-ltv.md).
 
 ## Maximum Twyne Liquidation LTV <a href="#maximum-twyne-liquidation-ltv" id="maximum-twyne-liquidation-ltv"></a>
 
