@@ -26,4 +26,16 @@ else:
 
 There are two versions of the contract. `IRMTwyneCurve` uses the exponent 12. `IRMTwyneCurveGamma32` uses the exponent 32, and is otherwise the same. The exponent is fixed in the code. `minInterest`, `linearParameter`, `polynomialParameter` and `nonlinearPoint` are constructor arguments, and you can read them from the IRM contract of each credit vault.
 
-See [Lenders CLP Supply Rate](../../tech-overview/interest-rates/lenders-clp-supply-rate.md) for the relation to the whitepaper parameters.
+### Constructor <a href="#constructor" id="constructor"></a>
+
+```solidity
+/// @param minInterest_ 1e4 precision
+/// @param linearParameter_ 1e4 precision
+/// @param polynomialParameter_ 1e4 precision
+/// @param nonlinearPoint_ 1e18 precision
+constructor(uint minInterest_, uint linearParameter_, uint polynomialParameter_, uint nonlinearPoint_);
+```
+
+The constructor reverts with `E_IRMUpdateUnauthorized` when `polynomialParameter_` is zero, when `nonlinearPoint_` is zero, or when `nonlinearPoint_` is `1e18` or more. It does not check the other relations between the parameters.
+
+`linearParameter` and `polynomialParameter` are not independent of each other. See [Parameter Constraints](../../tech-overview/interest-rates/lenders-clp-supply-rate.md#parameter-constraints) for the rules and for the relation to the whitepaper parameters.
