@@ -18,4 +18,10 @@ Twyne introduces a paradigm shift. By creating a two-tier system, we can offer b
 
 ### When Is A Borrower Liquidated?
 
-Whenever [Position Health Invariant](../protocol-invariants/position-health-invariant.md) is in violation.
+Whenever the [Position Health Invariant](../protocol-invariants/position-health-invariant.md) is in violation.
+
+The Twyne threshold in that invariant is the **effective** liquidation LTV of the vault. It is not always the value that the borrower chose. See [Dynamic Liquidation LTV](../dynamic-liquidation-ltv.md).
+
+### What Does The Borrower Keep?
+
+The liquidator returns a part of the collateral to the liquidated borrower. See [Dynamic Liquidation Incentive](dynamic-liquidation-incentive.md).

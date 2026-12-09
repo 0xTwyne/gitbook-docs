@@ -26,7 +26,7 @@ A position can be made healthy in multiple ways: repay some debt or deposit some
 
 All these operations must happen inside of the same EVC batch in order to make the position healthy (not liquidatable).
 
-*   First `liquidate()()` must be called to give the liquidator control over the collateral vault<br>
+*   First `liquidate()` must be called to give the liquidator control over the collateral vault<br>
 
     ```solidity
     /// @notice Begin the liquidation process for this vault.
@@ -41,13 +41,26 @@ All these operations must happen inside of the same EVC batch in order to make t
     If you want to track liquidation events, monitor the emission of the following event from Collateral Vault factory:<br>
 
     ```solidity
-    event T_SetCollateralVaultLiquidated(address collateralVault, address liquidator);
+    event T_SetCollateralVaultLiquidated(address indexed collateralVault, address indexed liquidator);
     ```
 
     \
     As a result of this operation, `collateralVault.borrower` variable is now set to the liquidator's address.
-* If the liquidator chooses to decrease the debt in order to make the position healthy, then `repay(uint)()` must be called to repay the debt that the collateral vault owes to the underlying protocol.\
-  The `repay(uint)()` function requires that the liquidator has approved the target asset to the collateral vault, so if the collateral vault is borrowing USDC from the underlying protocol, the liquidator must approve the collateral vault for USDC before the batch containing `repay(uint)()` occurs. A `maxRepay()(uint)` helper function exists to easily return the maximum amount of debt that must be repaid, but passing `type(uint).max` as the input value to `repay(uint)()` will automatically use the `maxRepay` value. An example of this flow is found in the `test_e_liquidate_make_healthy_reduce_debt()` test [in the code repository](https://github.com/0xTwyne/twyne-contracts-v1/blob/c246f25f38225f9c27c98fad305d3465ac6b3ef0/test/twyne/EulerLiquidationTest.t.sol#L586).
+* If the liquidator chooses to decrease the debt in order to make the position healthy, then `repay(uint)` must be called to repay the debt that the collateral vault owes to the underlying protocol.\
+  The `repay(uint)` function requires that the liquidator has approved the target asset to the collateral vault, so if the collateral vault is borrowing USDC from the underlying protocol, the liquidator must approve the collateral vault for USDC before the batch containing `repay(uint)` occurs. A `maxRepay()` helper function exists to easily return the maximum amount of debt that must be repaid, but passing `type(uint).max` as the input value to `repay(uint)` will automatically use the `maxRepay` value. An example of this flow is found in the `test_e_liquidate_make_healthy_reduce_debt()` test [in the code repository](https://github.com/0xTwyne/twyne-contracts-v1/blob/c246f25f38225f9c27c98fad305d3465ac6b3ef0/test/twyne/EulerLiquidationTest.t.sol#L586).
+
+### Pay the liquidated borrower
+
+The liquidator does not keep all of the borrower's equity. When `liquidate()` runs, the vault computes the amount of collateral that the liquidated borrower receives with `collateralForBorrower(B, C)`. At the end of the batch, the vault transfers this amount of the collateral asset from the liquidator to the liquidated borrower.
+
+The liquidator must hold this amount of the collateral asset at the end of the batch, and must approve the collateral vault to transfer it. The formula is on the [Dynamic Liquidation Incentive](../../tech-overview/liquidation-logic/dynamic-liquidation-incentive.md) page.
+
+```solidity
+/// @notice Collateral to return to the borrower during liquidation
+/// @param B debt in a common unit of account (like USD)
+/// @param C user collateral in a common unit of account (like USD)
+function collateralForBorrower(uint B, uint C) external view returns (uint);
+```
 
 ### Handle external liquidation
 
@@ -55,7 +68,7 @@ A collateral vault is a borrower from the perspective of its external lending pr
 
 Twyne relies on external liquidations as a [fallback](../../tech-overview/liquidation-logic/fallback-liquidations.md) if Twyne's own liquidation mechanism fails to realize in time.
 
-If this happens, anyone can call `handleExternalLiquidation()` , read the Natspec comments for more details:
+If this happens, anyone can call `handleExternalLiquidation()`. There is one exception: if the collateral vault has no reserved credit, only the borrower can call it. Read the Natspec comments for more details:
 
 ```solidity
 /// @notice Handles the aftermath of an external liquidation by the underlying lending protocol

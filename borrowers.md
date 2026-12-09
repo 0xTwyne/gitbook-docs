@@ -7,6 +7,10 @@ By tapping into other lenders’ idle credit power, borrowers on Twyne can boost
 
 Example: Twyne’s stETH↔ETH vault allows borrowers to boost their Liquidation LTV from 95% up to 98% and squeeze up to 32 loops, compared to a maximum of 14 loops allowed by the underlying lending market (Euler).
 
+{% hint style="warning" %}
+The liquidation LTV that you choose is an upper limit. Twyne liquidates a vault at its **effective** liquidation LTV, which can be lower when the Credit Vault has little free credit. On Aave V3 vaults, the maximum borrow LTV is also below the liquidation LTV. Read [Dynamic Liquidation LTV](tech-overview/dynamic-liquidation-ltv.md) and [Borrow Buffer](tech-overview/borrow-buffer.md) before you open a position.
+{% endhint %}
+
 ***
 
 ### Interest Rate

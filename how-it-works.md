@@ -18,7 +18,7 @@ Users can interact with Twyne in two ways: as lenders or borrowers. Below is the
 
 2. &#x20;**Borrower**&#x20;
 
-* Deposit IOU tokens from the underlying lending market to Twyne’s Borrow Vault
+* Deposit IOU tokens from the underlying lending market to Twyne’s Collateral Vault
 * Pull credit from the Credit Vault to increase borrowing capacity
 * Pay an interest rate for the delegated credit&#x20;
 

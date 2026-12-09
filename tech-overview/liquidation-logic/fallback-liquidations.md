@@ -14,10 +14,24 @@ After an external liquidation, Twyne must:
 
 1. **Assess Remaining Assets**: Determine what collateral and debt remain
 2. **Prioritize CLP Protection**: Ensure CLPs recover maximum possible value
-3. **Maintain Over-collaterlization**: Keep loan healthy enough that an incentive exists to inherit the position
+3. **Maintain Over-collateralization**: Keep loan healthy enough that an incentive exists to inherit the position
 4. **Prevent Gaming**: Avoid creating exploitable conditions
 
-The mathematical framework for this is covered in detail in Section 6.2.1 of the whitepaper. The key insight is that we reset the borrower’s liquidation LTV to the maximum allowed value and redistribute assets accordingly.
+After an external liquidation, the collateral vault is locked. The only function that works is `handleExternalLiquidation()`. The caller repays all of the remaining external debt $$B$$, and the vault divides the remaining collateral in this order:
+
+1. **User part**: the vault sets aside the collateral that covers the remaining debt at the maximum Twyne liquidation LTV, $$B / \tilde{\lambda}^{max}_t$$.
+2. **Credit LPs**: the rest returns to the Intermediate Vault, up to the amount of reserved credit.
+3. **Borrower and caller**: the collateral that remains after step 2 is divided between the borrower and the caller with the [dynamic liquidation incentive](dynamic-liquidation-incentive.md). The caller’s part is the reward for the settlement.
+4. **Bad debt**: if the Intermediate Vault did not get all of the reserved credit back, the caller must settle the difference in the same batch. The loss is shared between the Credit LPs of that vault.
+
+If no external debt remains, the Credit LPs get their reserved credit back first, and the borrower gets the rest.
+
+Two conditions apply:
+
+* The position must be healthy on the external protocol before the settlement.
+* If the vault has no reserved credit, only the borrower can call `handleExternalLiquidation()`.
+
+The [whitepaper](https://github.com/0xTwyne/papers/blob/main/Twyne_V1_Whitepaper.pdf) gives the mathematical framework.
 
 ### Calculating CLP Losses <a href="#calculating-clp-losses" id="calculating-clp-losses"></a>
 
@@ -27,4 +41,6 @@ Credit LPs face potential losses when external liquidations occur. The loss amou
 * The external protocol’s liquidation parameters (incentive and closing factor)
 * The safety buffer maintained by Twyne
 
-The whitepaper provides detailed loss analysis showing that CLPs are protected as long as specific conditions are met. For typical parameters (5% liquidation incentive, 50% closing factor), CLPs face no losses unless borrowers choose extremely high liquidation LTVs.
+Credit LPs have no loss when the collateral that remains after the external liquidation covers two amounts: the user part from step 1 above, and all of the reserved credit. If less collateral remains, the Credit LPs take the difference as a loss.
+
+The result thus depends on how much collateral the external liquidator takes. That quantity depends on the liquidation incentive and the closing factor of the external market. The [whitepaper](https://github.com/0xTwyne/papers/blob/main/Twyne_V1_Whitepaper.pdf) gives the loss analysis.

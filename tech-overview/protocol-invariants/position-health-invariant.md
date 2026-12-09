@@ -18,7 +18,7 @@ Where:
 * $$B$$ = External debt (borrowed amount)
 * $$C$$ = User collateral
 * $$C_{LP}$$ = Reserved credit from Intermediate Vault
-* $$\tilde{\lambda}_t$$ = Twyne liquidation LTV (user-selected parameter)
+* $$\tilde{\lambda}_t$$ = Twyne liquidation LTV. This is the [effective value](../dynamic-liquidation-ltv.md), which is at most the value that the user selected
 * $$\tilde{\lambda}_e$$ = External protocol liquidation LTV
 * $$\beta_{safe}$$ = Safety buffer (0.95 to 1.0)
 
@@ -122,8 +122,8 @@ print(f"Position is healthy: {result['is_healthy']}")
 print(f"Twyne health factor: {result['twyne_health_factor']:.2f}")
 print(f"External health factor: {result['external_health_factor']:.2f}")
 # Position is healthy: True
-# Twyne health factor: 1.0625
-# External health factor: 1.1815
+# Twyne health factor: 1.06
+# External health factor: 1.18
 ```
 
 In this scenario, both conditions are met, resulting in a healthy position.
@@ -222,7 +222,7 @@ Users can maintain position health in several ways:
 1. **Monitor Health Factors**: Regularly check both Twyne and external health factors
 2. **Add Collateral**: Deposit additional collateral to improve health factors
 3. **Repay Debt**: Reduce borrowed amount to improve health factors
-4. **Adjust Twyne LTV**: Lower the Twyne liquidation LTV to increase borrowing safety margin
+4. **Adjust Twyne LTV**: Raise the Twyne liquidation LTV (up to the protocol maximum) to increase the safety margin. This reserves more credit, so the CLP interest cost increases
 5. **Regular Rebalancing**: Perform rebalancing to optimize credit reservation
 
 The minimum safe values for health factors depend on user risk tolerance, but generally:

@@ -18,5 +18,12 @@ Credit vaults queries `computeInterestRateView(...)`  to fetch the current inter
 Interest rate is calculated according to the following formula (doesn't show the scaling applied in the contract):
 
 ```
-(linearParamater * utilization) + (polynomialParameter * utilization^12)
+if utilization <= nonlinearPoint:
+    minInterest + (linearParameter * utilization)
+else:
+    minInterest + (linearParameter * utilization) + (polynomialParameter * utilization^12)
 ```
+
+There are two versions of the contract. `IRMTwyneCurve` uses the exponent 12. `IRMTwyneCurveGamma32` uses the exponent 32, and is otherwise the same. The exponent is fixed in the code. `minInterest`, `linearParameter`, `polynomialParameter` and `nonlinearPoint` are constructor arguments, and you can read them from the IRM contract of each credit vault.
+
+See [Lenders CLP Supply Rate](../../tech-overview/interest-rates/lenders-clp-supply-rate.md) for the relation to the whitepaper parameters.

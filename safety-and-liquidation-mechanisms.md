@@ -6,6 +6,16 @@ By resolving distressed positions internally, Twyne protects Credit LPs and redu
 
 ***
 
+### When Is A Position Liquidated?
+
+A borrower chooses a liquidation LTV for their position. Twyne liquidates the position at its **effective** liquidation LTV. This value is the chosen value when the Credit Vault has enough free credit. It can be lower when credit is scarce, or when a parameter of Twyne or of the underlying market changes.
+
+{% hint style="info" %}
+You can find the formula and examples in the [Dynamic Liquidation LTV](tech-overview/dynamic-liquidation-ltv.md) section.
+{% endhint %}
+
+***
+
 ### Liquidation by Inheritance
 
 Twyne uses a liquidation mechanism inspired by Liquity’s fallback design (which kicks in whenever their Stability Pool is out of funds).&#x20;
@@ -13,6 +23,8 @@ Twyne uses a liquidation mechanism inspired by Liquity’s fallback design (whic
 ‘Inheriting’ means the liquidator can step into the borrower’s shoes, take over their unhealthy position and add collateral, thereby decreasing LTV. This doesn’t necessitate a swap, or even a technical setup to liquidate - only excess credit to participate.
 
 This mechanism avoids immediate collateral sales, keeps capital within the system, and creates a profit opportunity for liquidators while adding another relief valve for unused borrowing capacity.
+
+The liquidated borrower does not lose all of their equity. The liquidator returns a part of the collateral to the borrower. The part that the liquidator keeps is a [dynamic liquidation incentive](tech-overview/liquidation-logic/dynamic-liquidation-incentive.md), which increases with the LTV of the position.
 
 Currently, inheritance is limited to a single liquidator per event. A more distributed design, where liquidations are shared among multiple entities, is planned but not yet implemented.
 

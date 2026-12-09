@@ -19,8 +19,8 @@ These variables define the fundamental state of any position in Twyne. Think of 
 | ----------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | **Whitepaper**    | `C_LP`                                                                    | Credit reserved from Intermediate Vault, in some common unit of account                                  |
 | **Litepaper**     | `C_LP`                                                                    | Outstanding CLP collateral being reserved, in some common unit of account                                |
-| **Solidity**      | `maxRelease`                                                              | Amount borrowed from the Credit Vault to boost position, denominated in reserved asset (e.g., eulerWETH) |
-| **Plain English** | The extra collateral borrowed from Credit LPs to increase borrowing power |                                                                                                          |
+| **Solidity**      | `maxRelease()`                                                            | Credit reserved from the Credit Vault to boost the position, denominated in reserved asset (e.g., eulerWETH) |
+| **Plain English** | The extra collateral reserved from Credit LPs to increase borrowing power |                                                                                                          |
 
 ## Total Collateral <a href="#total-collateral" id="total-collateral"></a>
 
@@ -38,4 +38,4 @@ These variables define the fundamental state of any position in Twyne. Think of 
 | **Whitepaper**    | `C`                                                                                   | User’s collateral deposited in their Collateral Vault, in some common unit of account                                    |
 | **Litepaper**     | `C`                                                                                   | Simplified notation matching whitepaper, in some common unit of account                                                  |
 | **Solidity**      | <p><code>totalAssetsDepositedOrReserved-maxRelease()</code></p><p>  </p>              | Actual collateral owned by the borrower excluding any reserved credit, denominated in collateral asset (e.g., eulerWETH) |
-| **Plain English** | The borrower’s own assets used as collateral, not including borrowed credit from CLPs |                                                                                                                          |
+| **Plain English** | The borrower’s own assets used as collateral, not including credit reserved from CLPs |                                                                                                                          |

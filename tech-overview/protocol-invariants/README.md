@@ -38,7 +38,11 @@ $$
 B > \tilde{\lambda}_t \times C
 $$
 
-This checks if the borrower’s debt exceeds what’s allowed given their chosen Twyne liquidation LTV $$\tilde{\lambda}_t$$ and their own collateral.
+This checks if the borrower’s debt exceeds what’s allowed given their Twyne liquidation LTV $$\tilde{\lambda}_t$$ and their own collateral.
+
+{% hint style="info" %}
+$$\tilde{\lambda}_t$$ is the **effective** liquidation LTV. It is the value that the borrower chose when the vault can reserve enough credit. It can be lower when credit is scarce. See [Dynamic Liquidation LTV](../dynamic-liquidation-ltv.md).
+{% endhint %}
 
 **Condition 2: External Safety at Risk**
 
@@ -46,7 +50,7 @@ $$
 B > \beta_{\text{safe}} \times \tilde{\lambda}_e \times (C + C_{\text{LP}})
 $$
 
-This ensures we maintain a safety buffer (, typically 95%) below the external protocol’s liquidation threshold.
+This ensures we maintain a safety buffer ($$\beta_{\text{safe}}$$, typically 95%) below the external protocol’s liquidation threshold.
 
 Let’s understand why we need both conditions through an example:
 
@@ -70,3 +74,7 @@ Alice’s position is safe. But if her debt increases to 0.86 ETH:
 * _Condition 2: 0.86 > 1.069 ✗ (Still safe)_
 
 Now Twyne will liquidate her position even though the external protocol still sees it as safe. This is the key to protecting CLPs.
+
+{% hint style="info" %}
+This example uses more reserved credit than the vault needs, to show the two conditions separately. In practice, a vault reserves the amount at which the two conditions become true at the same debt. For Alice, that amount is 0.193 ETH. See [Non-Negative Excess Credit](non-negative-excess-credit.md).
+{% endhint %}

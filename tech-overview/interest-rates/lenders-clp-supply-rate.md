@@ -19,27 +19,35 @@ Where:
 The interest rate is calculated as:
 
 ```
-IR(u) = (IR₀ / u₀) · u + (IR_max − (IR₀ / u₀)) · u^γ
+IR(u) = IR_min + a · u                 when u ≤ u_nl
+IR(u) = IR_min + a · u + b · u^γ       when u > u_nl
 ```
 
 With:
 
-* `IR₀` = base interest rate at low utilization
-* `IR_max` = max interest rate at full utilization
-* `u₀` = kink point where the rate curve steepens
-* `γ` = curvature factor (controls how sharply the rate ramps past the kink)
+* `IR_min` = minimum interest rate (`minInterest` in the contract)
+* `a` = linear parameter (`linearParameter`)
+* `b` = polynomial parameter (`polynomialParameter`)
+* `u_nl` = utilization above which the polynomial term applies (`nonlinearPoint`)
+* `γ` = curvature exponent. It is fixed in the contract code: 12 in `IRMTwyneCurve` and 32 in `IRMTwyneCurveGamma32`
 
-**Example Curve Parameters:**
+The whitepaper writes the same curve with a kink point. It uses an interest rate `IR₀` at the kink utilization `u₀`, and a maximum rate `IR_max` at full utilization. The parameters correspond as follows:
 
-* `IR₀ = 10%`, `u₀ = 0.8`, `IR_max = 120%`
-* `γ` varies from 1.5 to 3+
+```
+a = (IR₀ − IR_min) / u₀
+b = IR_max − IR_min − a
+```
+
+{% hint style="info" %}
+The figure above shows sample curves for illustration. The IRM contracts use an exponent of 12 or 32, which gives a much sharper increase near full utilization. Each Credit Vault has its own parameters. You can read them from the IRM contract of the vault.
+{% endhint %}
 
 ***
 
 #### 📈 Model Behavior
 
-* **Below `u₀`**: Interest rate increases almost linearly
-* **Above `u₀`**: Rate ramps steeply toward `IR_max`
+* **Low utilization**: The interest rate increases linearly
+* **High utilization**: The polynomial term makes the rate increase steeply toward the maximum
 * Designed to be gas-efficient and easy to compute on-chain
 * Adapted from Keom Protocol's curved IR model
 

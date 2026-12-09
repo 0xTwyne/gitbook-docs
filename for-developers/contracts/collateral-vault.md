@@ -5,7 +5,7 @@ This is the contract that every borrower on Twyne interacts with directly. Each 
 * `AaveV3CollateralVault` — borrows from the Aave V3 Pool using an Aave aToken wrapper (e.g. `aWETHWrapper`) as collateral asset. eMode is configured via `CollateralVaultFactory`.
 * `EulerCollateralVault` — borrows from an Euler V2 eVault using the corresponding eToken as collateral asset.
 
-The `CollateralVaultFactory` picks the right implementation based on the `VaultType` passed to `createCollateralVault`.
+The `CollateralVaultFactory` has one creation function for each implementation: `createAaveV3CollateralVault` and `createEulerCollateralVault`.
 
 ## Function Calls <a href="#function-calls" id="function-calls"></a>
 
@@ -18,14 +18,6 @@ To deposit the vault's collateral asset (e.g. `aWETHWrapper`, `eWETH`):
 ```solidity
 /// @notice Deposits a certain amount of the vault's collateral asset.
 function deposit(uint assets) external;
-```
-
-To deposit the underlying of the collateral asset (e.g. WETH) and let the vault handle wrapping:
-
-```solidity
-/// @notice Deposits a certain amount of the underlying of the collateral asset.
-///         The vault wraps it (through aWETHWrapper / EVK) before crediting the position.
-function depositUnderlying(uint underlying) external;
 ```
 
 There is also a `skim()` hook used by the 1-click leverage flow:
@@ -73,17 +65,26 @@ function borrow(uint _targetAmount, address _receiver) external;
 function repay(uint _amount) external;
 ```
 
-After every operation, the vault re-runs `_handleExcessCredit(_invariantCollateralAmount())` to reserve/release credit so the ideal amount of credit is reserved.
+`AaveV3CollateralVault` also limits new debt with a borrow buffer. At the end of a batch, the debt cannot be above `maxBorrow()`, or the batch reverts with `T_BorrowExceedsMaxLTV`. `EulerCollateralVault` does not use this limit. See [Borrow Buffer](../../tech-overview/borrow-buffer.md).
+
+```solidity
+/// @notice Maximum total debt (in target asset units) allowed at the borrow LTV
+function maxBorrow() external view returns (uint);
+```
+
+In every operation, the vault runs `_handleExcessCredit(_invariantCollateralAmount())` to reserve/release credit so the ideal amount of credit is reserved. If the intermediate vault does not have enough free credit, the vault reserves what is available and the effective liquidation LTV decreases.
 
 ### Adjust the liquidation LTV <a href="#twyne-liqltv" id="twyne-liqltv"></a>
 
 ```solidity
 /// @notice Set this vault's liquidation LTV (1e4 precision).
-/// @dev The new LTV must satisfy externalLiqLTV * buffer <= newLTV * 1e4 <= maxTwyneLTV * 1e4
+/// @dev The new LTV must satisfy externalLiqLTV * buffer <= newLTV * 1e4 and newLTV <= maxTwyneLiqLTV
 function setTwyneLiqLTV(uint _ltv) external;
 ```
 
 Raising `twyneLiqLTV` automatically reserves more credit; lowering it releases credit back to the intermediate vault.
+
+`twyneLiqLTV` is the value that the borrower chose. The liquidation check uses the effective liquidation LTV, `max(β_safe · λ̃_e, min(λ̃_dyn, twyneLiqLTV, maxTwyneLiqLTV))`. See [Dynamic Liquidation LTV](../../tech-overview/dynamic-liquidation-ltv.md).
 
 ### Rebalance <a href="#rebalance" id="rebalance"></a>
 
@@ -113,7 +114,7 @@ Twyne uses liquidation by inheritance. Liquidation is a multi-step flow that mus
 2. Still inside the same batch, restore health by depositing more collateral and/or repaying debt.
 3. A just-in-time liquidator will typically repay everything and withdraw the remaining collateral as profit — but the protocol does not force them to unwind.
 
-The actual split between liquidator and liquidated borrower is computed by `collateralForBorrower(B, C)` in `CollateralVaultBase`, following the dynamic-incentive model described in the [liquidation logic](../../tech-overview/liquidation-logic/) pages.
+The actual split between liquidator and liquidated borrower is computed by `collateralForBorrower(B, C)` in `CollateralVaultBase`, following the model described on the [Dynamic Liquidation Incentive](../../tech-overview/liquidation-logic/dynamic-liquidation-incentive.md) page. The liquidator must approve the collateral vault to transfer this amount of the collateral asset.
 
 ### Handle external liquidation <a href="#handle-external-liquidation" id="handle-external-liquidation"></a>
 
@@ -129,12 +130,16 @@ From the external lending market's point of view, the collateral vault is the bo
 function handleExternalLiquidation() external;
 ```
 
+Anyone can call it, with one exception: if the vault has no reserved credit, only the borrower can call it. The position must be healthy on the external market before the call.
+
 For Aave V3, `handleExternalLiquidation`:
 
 1. Reconciles the wrapper accounting by burning wrapper shares equal to the amount Aave already seized.
-2. Uses Aave's oracles plus Twyne's `maxTwyneLTVs` to split the remaining collateral into three buckets: `C_LP` (returned to the intermediate vault), `borrowerClaim` (returned to the original borrower), and `liquidatorReward` (sent to the liquidator).
+2. Uses Aave's oracles plus Twyne's `maxTwyneLTVs` to split the remaining collateral into three buckets: `C_LP` (returned to the intermediate vault), `borrowerClaim` (returned to the original borrower), and `liquidatorReward` (sent to the caller). `collateralForBorrower` sets the split between the borrower and the caller.
 3. Pulls target asset from the liquidator to repay any residual Aave debt.
-4. Transfers each bucket out and resets vault state.
+4. Transfers each bucket out and resets vault state. The borrower and the caller receive aTokens, not the underlying asset, so that the transfer does not revert when the utilization on Aave is high.
+
+`EulerCollateralVault` uses the same split with the Euler oracle router, and it has no wrapper step.
 
 If after step 4 the intermediate vault still records a debt against this collateral vault (bad debt), the caller must settle it in the same batch with:
 
